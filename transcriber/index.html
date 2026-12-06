@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Snafu Tools Transcriber</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%23120b2e%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2220%22%20font-weight%3D%22700%22%20fill%3D%22%23f5c451%22%3ES%3C%2Ftext%3E%3C%2Fsvg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<style>
+:root{--bg1:#120b2e;--bg2:#271560;--card:rgba(255,255,255,.055);--line:rgba(245,196,81,.20);--gold:#f5c451;--gold2:#ffe7a3;--text:#f2eeff;--muted:#bdb4e2;--red:#ff4d5e;--green:#3ddc97;--ink:#1a1240;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:#1b0f45}html,body{margin:0}
+body{font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:radial-gradient(900px 500px at 85% -10%,rgba(124,77,255,.35),transparent 70%),radial-gradient(700px 400px at -10% 110%,rgba(245,196,81,.10),transparent 70%),linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh;line-height:1.45}
+main{max-width:900px;margin:0 auto;padding:18px 20px 10px}
+a{color:var(--gold2)}
+header.brand{display:flex;align-items:center;gap:14px;padding:6px 0 4px}
+header.brand svg{width:64px;height:64px;flex:none;filter:drop-shadow(0 0 10px rgba(245,196,81,.35))}
+.wordmark{font-family:Georgia,"Palatino Linotype","Book Antiqua",serif;font-style:italic;font-weight:700;font-size:34px;letter-spacing:.3px;line-height:1.05;background:linear-gradient(100deg,#fff3c4 0%,var(--gold) 45%,#d99a2b 70%,#fff3c4 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 9s ease-in-out infinite}
+.wordmark sup{font-size:.42em;vertical-align:super;font-style:normal;margin-left:1px}
+.subtitle{font-size:15px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:4px}
+@keyframes sheen{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+.twinkle{transform-box:fill-box;transform-origin:center;animation:tw 3.2s ease-in-out infinite}
+.twinkle.d2{animation-delay:1.1s}.twinkle.d3{animation-delay:2.1s}
+@keyframes tw{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.card h2{font-size:15px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin:0 0 10px;font-weight:700}
+ol{margin:6px 0 0 20px;padding:0}li{margin:4px 0}
+.small{font-size:13px;color:var(--muted)}
+select,input[type=number]{font:inherit;font-size:15px;color:var(--text);background:rgba(0,0,0,.28);border:1px solid rgba(245,196,81,.30);border-radius:8px;padding:8px 10px}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+select option{background:#21154f;color:var(--text)}
+input[type=number]{width:80px}
+#drop{border:2px dashed rgba(245,196,81,.45);border-radius:14px;padding:26px 18px;text-align:center;background:rgba(0,0,0,.18);transition:background .15s,border-color .15s;cursor:pointer}
+#drop.over{background:rgba(245,196,81,.12);border-color:var(--gold)}
+#drop .big{font-size:19px;font-weight:600}
+#drop .icon{font-size:34px;line-height:1;margin-bottom:6px}
+#fileInfo{margin-top:10px;font-weight:600;color:var(--gold2);word-break:break-all}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:700px){.grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.field select{width:100%}
+#go{font-size:22px;font-weight:700;letter-spacing:.5px;padding:18px 30px;border:0;border-radius:14px;color:var(--ink);background:linear-gradient(135deg,#ffe49a,var(--gold) 50%,#e0a43a);cursor:pointer;width:100%;margin-top:16px;box-shadow:0 6px 22px rgba(245,196,81,.30);transition:transform .08s}
+#go:hover{transform:translateY(-1px)}#go:active{transform:translateY(1px)}
+#go:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+#go.stop{color:#fff;background:linear-gradient(135deg,#ff6b7a,#d81b3c);box-shadow:0 6px 22px rgba(255,77,94,.35)}
+button.s{font:inherit;font-size:15px;padding:9px 16px;border-radius:9px;border:1px solid rgba(245,196,81,.45);background:rgba(245,196,81,.08);color:var(--text);cursor:pointer;margin:0 8px 6px 0}
+button.s:hover{background:rgba(245,196,81,.18)}
+button.s:disabled{opacity:.4;cursor:default}
+button.s.primary{background:linear-gradient(135deg,#ffe49a,var(--gold) 50%,#e0a43a);color:var(--ink);font-weight:700;border:0}
+#progCard{display:none}
+.bar{position:relative;height:16px;border-radius:8px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);overflow:hidden;margin:8px 0}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#d99a2b,var(--gold),#fff3c4);transition:width .3s}
+.bar.ind i{width:30%!important;animation:ind 1.3s ease-in-out infinite}
+@keyframes ind{0%{left:-30%}100%{left:100%}}
+#stage{font-weight:700;font-size:17px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.stat{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:6px 12px;min-width:120px;text-align:center}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums;color:#fff}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+#msg{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;font-weight:600}
+#msg.err{display:block;background:rgba(255,77,94,.15);border:1px solid var(--red);color:#ffd1d6}
+#msg.ok{display:block;background:rgba(61,220,151,.13);border:1px solid var(--green);color:#c9ffe6}
+#msg.warn{display:block;background:rgba(245,196,81,.12);border:1px solid var(--gold);color:var(--gold2)}
+#resCard{display:none}
+#preview{max-height:520px;overflow-y:auto;background:rgba(0,0,0,.22);border-radius:10px;padding:6px 16px;font-size:15px}
+#preview p{margin:10px 0}
+#preview .ts{font-family:ui-monospace,Consolas,Menlo,monospace;color:var(--gold2);font-size:.88em;margin-right:6px;font-weight:700}
+#preview .meta{color:var(--muted);font-size:13px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:8px}
+.acts{margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:18px 0 26px;letter-spacing:.5px}
+footer .fw{font-family:Georgia,serif;font-style:italic;color:var(--gold)}
+.spark{position:fixed;width:14px;height:14px;pointer-events:none;z-index:99;background:radial-gradient(circle,#fffbe6 0%,var(--gold) 55%,#e0a43a 100%);clip-path:polygon(50% 0%,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0% 50%,40% 40%);animation:spk 1.25s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes spk{0%{transform:translate(-50%,-50%) scale(.2) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(180deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wordmark,.twinkle,.bar.ind i{animation:none}}
+</style></head><body><main>
+<header class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mwGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f5c451"/><stop offset="1" stop-color="#d4912a"/></linearGradient><linearGradient id="mwStick" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3a2580"/><stop offset="1" stop-color="#160d3a"/></linearGradient></defs><line x1="10" y1="56" x2="37" y2="29" stroke="url(#mwGold)" stroke-width="9" stroke-linecap="round"/><line x1="10" y1="56" x2="37" y2="29" stroke="url(#mwStick)" stroke-width="6" stroke-linecap="round"/><line x1="32" y1="34" x2="37" y2="29" stroke="#fffbe9" stroke-width="6" stroke-linecap="round"/><path d="M44 8 C45.6 17 46 18.4 55 20 C46 21.6 45.6 23 44 32 C42.4 23 42 21.6 33 20 C42 18.4 42.4 17 44 8Z" fill="url(#mwGold)"/><path class="twinkle" d="M57 33 C57.5 36 58 36.5 61 37 C58 37.5 57.5 38 57 41 C56.5 38 56 37.5 53 37 C56 36.5 56.5 36 57 33Z" fill="#ffe7a3"/><path class="twinkle d2" d="M27 6 C27.4 8.6 27.8 9 30.4 9.4 C27.8 9.8 27.4 10.2 27 12.8 C26.6 10.2 26.2 9.8 23.6 9.4 C26.2 9 26.6 8.6 27 6Z" fill="#ffe7a3"/><circle class="twinkle d3" cx="56" cy="8" r="1.6" fill="#fff"/><circle class="twinkle" cx="50" cy="45" r="1.2" fill="#fff"/></svg>
+<div><div class="wordmark">Snafu Tools</div><div class="subtitle">Transcriber</div></div></header>
+
+<section class="card">
+ <h2>1 · Choose a recording</h2>
+ <div id="drop" tabindex="0" role="button" aria-label="Choose an audio or video file">
+  <div class="icon">🎧</div>
+  <div class="big">Drop an audio or video file here</div>
+  <div class="small">or <button class="s" id="browse" type="button" style="margin:6px 4px 0">Browse…</button></div>
+  <div class="small" style="margin-top:6px">MP4, MOV, M4A, MP3, WAV, WebM, MKV, AAC, OGG/Opus, FLAC · long meetings (2-3 hours) are fine</div>
+  <div id="fileInfo"></div>
+ </div>
+ <input type="file" id="file" accept="audio/*,video/*,.webm,.weba,.mkv,.mka,.opus,.ogg,.oga,.mp3,.m4a,.m4b,.aac,.wav,.flac,.mp4,.m4v,.mov,.3gp" hidden>
+
+ <div class="grid">
+  <div class="field"><label for="model">Model</label>
+   <select id="model">
+    <option value="base">Standard: Whisper base.en (fast, ~80 MB one-time download)</option>
+    <option value="small">Best: Whisper small.en (more accurate, ~3x slower, ~250 MB)</option>
+   </select></div>
+  <div class="field"><label for="pause">New paragraph at pauses of</label>
+   <input type="number" id="pause" min="0.5" max="10" step="0.5" value="1.5"> <span class="small">seconds</span></div>
+ </div>
+ <button id="go" type="button" disabled>✨ Transcribe</button>
+</section>
+
+<section class="card" id="progCard">
+ <h2>2 · Working on it</h2>
+ <div id="stage">Starting…</div>
+ <div class="bar" id="bar"><i id="barFill"></i></div>
+ <div class="stats">
+  <div class="stat"><b id="sPos">–</b><span>Audio done</span></div>
+  <div class="stat"><b id="sPct">0%</b><span>Progress</span></div>
+  <div class="stat"><b id="sEl">0:00</b><span>Elapsed</span></div>
+  <div class="stat"><b id="sEta">–</b><span>Time left</span></div>
+  <div class="stat"><b id="sEng">–</b><span>Engine</span></div>
+ </div>
+ <div id="msg"></div>
+</section>
+
+<section class="card" id="resCard">
+ <h2>3 · Transcript</h2>
+ <div id="preview"></div>
+ <div class="acts">
+  <button class="s primary" id="dl" type="button">⬇ Download .md</button>
+  <button class="s" id="copy" type="button">📋 Copy</button>
+  <span class="small" id="dlName"></span>
+ </div>
+</section>
+
+<section class="card">
+ <h2>How to use</h2>
+ <ol>
+  <li>Drop a recording on the box above (or click <b>Browse…</b>).</li>
+  <li>Leave the model on <b>Standard</b> for long sessions; pick <b>Best</b> for short or hard-to-hear clips.</li>
+  <li>Click <b>Transcribe</b> and keep this tab open. The very first run downloads the model (needs internet once); after that it's cached in Edge.</li>
+  <li>Click <b>Download .md</b>. Every paragraph starts with a <b>[hh:mm:ss]</b> time, and a new paragraph starts whenever the speaker pauses.</li>
+ </ol>
+ <p class="small" style="margin:10px 0 0">Everything runs inside this browser; your audio is never uploaded. Long files are fine, including 2-3 hour MP4/MOV meeting recordings: audio is read in small pieces, so the size of the video doesn't matter, and a one-hour session uses roughly 1 GB of memory. Close other heavy tabs. Machine transcripts misspell names and jargon, so double-check anything important.</p>
+</section>
+
+<footer><span class="fw">Snafu Tools</span> · v1.1.1</footer>
+</main>
+
+<script type="text/plain" id="workerSrc">
+const TJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1';
+let lib = null, asr = null, loadedKey = '', device = 'wasm';
+const post = (m) => self.postMessage(m);
+async function hasWebGPU(){
+  try { if (!self.navigator || !navigator.gpu) return false; const a = await navigator.gpu.requestAdapter(); if (!a) return false; if (a.isFallbackAdapter || (a.info && a.info.isFallbackAdapter)) return false; return true; } catch(e){ return false; }
+}
+async function load(modelId, wantGPU){
+  if (!lib){
+    lib = await import(TJS);
+    lib.env.allowLocalModels = false;
+    try { if (typeof caches === 'undefined') lib.env.useBrowserCache = false; else await caches.open('mw-probe'); }
+    catch(e){ lib.env.useBrowserCache = false; post({type:'note', text:'Browser cache unavailable; the model will be re-downloaded each time.'}); }
+  }
+  const key = modelId + '|' + wantGPU;
+  if (asr && loadedKey === key) return;
+  if (asr && asr.dispose) { try { await asr.dispose(); } catch(e){} }
+  asr = null;
+  const files = {};
+  const progress = (p) => {
+    if (p.status === 'progress' && p.file && p.file.endsWith('.onnx')) { files[p.file] = [p.loaded||0, p.total||0]; let l=0,t=0; for (const k in files){ l+=files[k][0]; t+=files[k][1]; } post({type:'dl', loaded:l, total:t}); }
+  };
+  let gpu = wantGPU && await hasWebGPU();
+  if (gpu){
+    try {
+      asr = await lib.pipeline('automatic-speech-recognition', modelId, { device:'webgpu', dtype:{ encoder_model:'fp32', decoder_model_merged:'q4' }, progress_callback:progress });
+      device = 'webgpu';
+    } catch(e){ post({type:'note', text:'WebGPU unavailable (' + (e && e.message || e) + '); using CPU.'}); asr = null; }
+  }
+  if (!asr){
+    asr = await lib.pipeline('automatic-speech-recognition', modelId, { device:'wasm', dtype:'q8', progress_callback:progress });
+    device = 'wasm';
+  }
+  loadedKey = key;
+}
+self.onmessage = async (ev) => {
+  const m = ev.data;
+  try {
+    if (m.type === 'load'){ await load(m.model, m.gpu); post({type:'ready', device}); }
+    else if (m.type === 'run'){
+      let out;
+      try { out = await asr(m.audio, { return_timestamps:true }); }
+      catch(e){
+        if (device !== 'webgpu') throw e;
+        post({type:'note', text:'WebGPU failed (' + (e && e.message || e) + '); switching to CPU.'});
+        loadedKey = ''; await load(m.model, false); post({type:'engine', device});
+        out = await asr(m.audio, { return_timestamps:true });
+      }
+      post({type:'result', id:m.id, chunks: (out.chunks||[]).map(c => ({ s:c.timestamp[0], e:c.timestamp[1], text:c.text })), text: out.text || ''});
+    }
+  } catch(e){ post({type:'error', id:m.id, stage:m.type, message: String(e && (e.message || e))}); }
+};
+</script>
+
+<script>
+function sparkleBurst(el){
+ try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+ var r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ for(var i=0;i<18;i++){var s=document.createElement('span');s.className='spark';var a=Math.random()*Math.PI*2,d=70+Math.random()*150;
+  s.style.left=(cx+(Math.random()-.5)*r.width*.6)+'px';s.style.top=cy+'px';s.style.setProperty('--dx',(Math.cos(a)*d)+'px');s.style.setProperty('--dy',(Math.sin(a)*d*.6)+'px');
+  s.style.animationDelay=(Math.random()*.2)+'s';var z=.6+Math.random()*.9;s.style.width=s.style.height=(14*z)+'px';
+  document.body.appendChild(s);(function(n){setTimeout(function(){n.remove()},1700)})(s)}
+}
+
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var MODELS = { base:{ id:'onnx-community/whisper-base.en', label:'Whisper base.en' }, small:{ id:'onnx-community/whisper-small.en', label:'Whisper small.en' } };
+var SR = 16000, FRAME = 480; // 30 ms frames
+var file = null, worker = null, running = false, cancelled = false, lastMd = '', lastName = '';
+var T0 = 0, tick = null, engineNow = 'wasm';
+
+// ---------- settings ----------
+try { var sv = JSON.parse(localStorage.getItem('mwTranscriber') || '{}'); if (sv.model && MODELS[sv.model]) $('model').value = sv.model; if (sv.pause) $('pause').value = sv.pause; } catch(e){}
+function saveSettings(){ try { localStorage.setItem('mwTranscriber', JSON.stringify({ model:$('model').value, pause:$('pause').value })); } catch(e){} }
+$('model').onchange = saveSettings; $('pause').onchange = saveSettings;
+
+// ---------- helpers ----------
+function hms(sec){ sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60; return (h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
+function mmss(sec){ sec = Math.max(0, Math.round(sec)); var h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60; return (h? h+':'+(m<10?'0':'') : '') + m + ':' + (s<10?'0':'') + s; }
+function mb(n){ return n >= 1e9 ? (n/1e9).toFixed(2)+' GB' : (n/1e6).toFixed(1)+' MB'; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function setMsg(kind, html){ var m=$('msg'); m.className = kind || ''; m.innerHTML = html || ''; }
+function setBar(frac){ if (frac == null){ $('bar').classList.add('ind'); } else { $('bar').classList.remove('ind'); $('barFill').style.width = (Math.min(1,Math.max(0,frac))*100).toFixed(1)+'%'; } }
+function stage(t){ $('stage').textContent = t; }
+function baseName(n){ return n.replace(/\.[^.\\\/]+$/, ''); }
+
+// ---------- file pick / drop ----------
+function pick(f){
+  if (!f) return;
+  if (running) return;
+  file = f;
+  $('fileInfo').textContent = '🎵 ' + f.name + '  ·  ' + mb(f.size);
+  $('go').disabled = false;
+}
+$('browse').onclick = function(e){ e.stopPropagation(); $('file').click(); };
+$('drop').onclick = function(){ $('file').click(); };
+$('drop').onkeydown = function(e){ if (e.key==='Enter' || e.key===' '){ e.preventDefault(); $('file').click(); } };
+$('file').onchange = function(){ pick(this.files[0]); this.value=''; };
+['dragenter','dragover'].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); $('drop').classList.add('over'); }); });
+['dragleave','drop'].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); if (t==='drop' || e.target===document.documentElement || e.target===$('drop')) $('drop').classList.remove('over'); }); });
+document.addEventListener('drop', function(e){ var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) pick(f); });
+
+// ---------- worker ----------
+function makeWorker(){
+  var src = $('workerSrc').textContent;
+  var url = URL.createObjectURL(new Blob([src], { type:'text/javascript' }));
+  var w = new Worker(url); // classic worker: module workers from blob: are blocked on file:// pages
+  return w;
+}
+var pending = null;
+function call(msg, transfer, timeoutMs){
+  return new Promise(function(res, rej){
+    var to = timeoutMs ? setTimeout(function(){ if (pending && pending.res === done){ pending = null; rej(new Error('timeout')); } }, timeoutMs) : null;
+    function done(v){ if (to) clearTimeout(to); res(v); }
+    pending = { res:done, rej:function(e){ if (to) clearTimeout(to); rej(e); } }; worker.postMessage(msg, transfer || []);
+  });
+}
+function startWorker(){
+  worker = makeWorker(); worker.onmessage = onWorker;
+  worker.onerror = function(e){ if (pending){ var p = pending; pending = null; p.rej(new Error('The transcription engine failed to start: ' + (e.message || 'check your internet connection (needed for the first run)'))); } };
+}
+function gpuAllowed(){ try { return localStorage.getItem('mwTranscriberNoGPU') !== '1'; } catch(e){ return true; } }
+function onWorker(ev){
+  var m = ev.data;
+  if (m.type === 'dl'){ if (m.total){ setBar(m.loaded/m.total); stage('Loading the model… ' + mb(m.loaded) + ' of ' + mb(m.total) + ' (downloaded on the first run, then cached)'); } return; }
+  if (m.type === 'note'){ console.warn(m.text); return; }
+  if (m.type === 'engine'){ engineNow = m.device; $('sEng').textContent = m.device === 'webgpu' ? 'WebGPU' : 'CPU'; return; }
+  var p = pending; pending = null;
+  if (!p) return;
+  if (m.type === 'error') p.rej(new Error(m.message)); else p.res(m);
+}
+
+// ---------- decode: any format -> 16 kHz mono Float32Array ----------
+// WebM/MKV, MP4/MOV/M4A, Ogg and WAV are streamed (demuxed here, decoded in small pieces with WebCodecs)
+// so 2-3 hour files fit in memory; long MP3/AAC are decoded in slices; anything else uses the browser decoder.
+function Pcm16k(){ this.chunks = []; this.len = 0; }
+Pcm16k.prototype.push = function(a){ if (a.length){ this.chunks.push(a); this.len += a.length; } };
+Pcm16k.prototype.done = function(){ var out = new Float32Array(this.len), o = 0; for (var i=0;i<this.chunks.length;i++){ out.set(this.chunks[i], o); o += this.chunks[i].length; this.chunks[i] = null; } this.chunks = []; return out; };
+
+// streaming low-pass + resample to 16 kHz (windowed-sinc FIR, then linear interpolation)
+function Resampler(rate, sink){
+  this.rate = rate; this.sink = sink; this.step = rate / SR;
+  if (rate === SR) return;
+  var N = rate >= 32000 ? 95 : 63, fc = 7200 / rate, M = (N-1)/2, h = new Float32Array(N), sum = 0;
+  for (var k=0;k<N;k++){ var x = k - M, s = x === 0 ? 2*fc : Math.sin(2*Math.PI*fc*x)/(Math.PI*x); var w = 0.42 - 0.5*Math.cos(2*Math.PI*k/(N-1)) + 0.08*Math.cos(4*Math.PI*k/(N-1)); h[k] = s*w; sum += h[k]; }
+  for (k=0;k<N;k++) h[k] /= sum;
+  this.h = h; this.N = N; this.buf = new Float32Array(0); this.base = 0; this.t = N; this.intStep = Math.abs(this.step - Math.round(this.step)) < 1e-9;
+}
+Resampler.prototype.push = function(x){
+  if (this.rate === SR){ this.sink.push(x); return; }
+  var b = new Float32Array(this.buf.length + x.length); b.set(this.buf); b.set(x, this.buf.length);
+  var h = this.h, N = this.N, base = this.base, end = base + b.length, t = this.t, step = this.step, out = [], ii = this.intStep;
+  function fir(g){ var s = 0, j = g - base; for (var k=0;k<N;k++) s += h[k]*b[j-k]; return s; }
+  while (true){
+    var g = Math.floor(t); if (g + 1 >= end) break;
+    if (ii) out.push(fir(g)); else { var fr = t - g; out.push(fir(g)*(1-fr) + fir(g+1)*fr); }
+    t += step;
+  }
+  this.t = t; var keep = Math.min(b.length, N + 2); this.buf = b.slice(b.length - keep); this.base = end - keep;
+  this.sink.push(Float32Array.from(out));
+};
+
+function monoOf(ad){
+  var n = ad.numberOfFrames, ch = ad.numberOfChannels, m = new Float32Array(n), tmp = ch > 1 ? new Float32Array(n) : m;
+  for (var c=0;c<ch;c++){ ad.copyTo(tmp, { planeIndex:c, format:'f32-planar' }); if (ch > 1) for (var i=0;i<n;i++) m[i] += tmp[i]/ch; }
+  return m;
+}
+
+// --- chunked file reader ---
+function Reader(f){ this.f = f; this.size = f.size; this.start = 0; this.buf = new Uint8Array(0); }
+Reader.prototype.ensure = async function(pos, n){
+  if (pos >= this.start && pos + n <= this.start + this.buf.length) return true;
+  if (pos >= this.size) return false;
+  this.buf = new Uint8Array(await this.f.slice(pos, Math.min(this.size, pos + Math.max(n, 8<<20))).arrayBuffer()); this.start = pos;
+  return pos + n <= this.start + this.buf.length;
+};
+Reader.prototype.at = function(pos){ return this.buf[pos - this.start]; };
+Reader.prototype.bytes = function(pos, n){ return this.buf.slice(pos - this.start, pos - this.start + n); };
+
+// --- WebM / Matroska demux + WebCodecs AudioDecoder ---
+async function decodeWebM(f, onProg){
+  if (typeof AudioDecoder === 'undefined') throw new Error('no WebCodecs');
+  var r = new Reader(f), pos = 0, tracks = [], cur = null, audio = null, dec = null, rs = null, pcm = new Pcm16k(), err = null, clusterTc = 0, nBlocks = 0;
+  var DESCEND = { 0x18538067:1, 0x1F43B675:1, 0x1654AE6B:1, 0xAE:1, 0xA0:1, 0xE1:1 };
+  async function vint(p, isId){
+    await r.ensure(p, 8); var b0 = r.at(p); if (b0 === undefined) return null;
+    var len = 1, mask = 0x80; while (len <= 8 && !(b0 & mask)){ mask >>= 1; len++; } if (len > 8) throw new Error('bad EBML');
+    var v = isId ? b0 : (b0 & (mask - 1)), allOnes = (b0 & (mask-1)) === mask - 1;
+    for (var i=1;i<len;i++){ var bi = r.at(p+i); v = v*256 + bi; if (bi !== 0xFF) allOnes = false; }
+    return { v: (!isId && allOnes) ? -1 : v, len: len };
+  }
+  function uint(bytes){ var v = 0; for (var i=0;i<bytes.length;i++) v = v*256 + bytes[i]; return v; }
+  async function setup(){
+    audio = tracks.filter(function(t){ return t.type === 2; })[0];
+    if (!audio) throw new Error('no audio track');
+    var ac = audio.codec || '', codec = ac === 'A_OPUS' ? 'opus' : ac === 'A_VORBIS' ? 'vorbis' : ac.indexOf('A_AAC') === 0 ? aacCodec(audio.priv) : ac === 'A_MPEG/L3' ? 'mp3' : ac === 'A_FLAC' ? 'flac' : null;
+    if (!codec) throw new Error('codec ' + ac);
+    var cfg = { codec:codec, sampleRate: codec === 'opus' ? 48000 : Math.round(audio.rate || 48000), numberOfChannels: audio.ch || 1 };
+    if (audio.priv && codec !== 'mp3') cfg.description = audio.priv;
+    await checkCfg(cfg, ac.replace(/^A_/, ''));
+    dec = new AudioDecoder({ output: function(ad){ try { if (!rs) rs = new Resampler(ad.sampleRate, pcm); rs.push(monoOf(ad)); } catch(e){ err = e; } ad.close(); }, error: function(e){ err = e; } });
+    dec.configure(cfg);
+  }
+  while (pos < r.size){
+    if (cancelled) throw new Error('cancelled');
+    if (err) throw err;
+    var id = await vint(pos, true); if (!id) break;
+    var sz = await vint(pos + id.len, false); if (!sz) break;
+    var data = pos + id.len + sz.len, size = sz.v, ID = id.v;
+    if (DESCEND[ID]){
+      if (ID === 0xAE){ cur = {}; tracks.push(cur); }
+      if (ID === 0x1F43B675 && !dec) await setup();
+      pos = data; continue;
+    }
+    if (size < 0) throw new Error('unknown-size element');
+    if ((ID === 0xA3 || ID === 0xA1) && audio && size > 0){   // skip other tracks' (video) blocks without copying them
+      await r.ensure(data, 1); var b0 = r.at(data);
+      if ((b0 & 0x80) && (b0 & 0x7F) !== audio.num){ pos = data + size; continue; }
+    }
+    if (ID === 0xA3 || ID === 0xA1 || ID === 0xE7 || (cur && !dec && (ID === 0xD7 || ID === 0x83 || ID === 0x86 || ID === 0x63A2 || ID === 0xB5 || ID === 0x9F))){
+      if (!(await r.ensure(data, size))) break;            // truncated file: stop cleanly
+      var b = r.bytes(data, size);
+      if (ID === 0xE7) clusterTc = uint(b);
+      else if (ID === 0xD7) cur.num = uint(b);
+      else if (ID === 0x83) cur.type = uint(b);
+      else if (ID === 0x86) cur.codec = new TextDecoder().decode(b).replace(/\0+$/, '');
+      else if (ID === 0x63A2) cur.priv = b;
+      else if (ID === 0x9F) cur.ch = uint(b);
+      else if (ID === 0xB5) { var dv = new DataView(b.buffer, b.byteOffset, b.length); cur.rate = b.length === 4 ? dv.getFloat32(0) : dv.getFloat64(0); }
+      else { // (Simple)Block
+        if (!dec) await setup();
+        var tl = 1, m = 0x80; while (!(b[0] & m)){ m >>= 1; tl++; }
+        var tn = b[0] & (m-1); for (var i=1;i<tl;i++) tn = tn*256 + b[i];
+        if (tn === audio.num){
+          if ((b[tl+2] >> 1) & 3) throw new Error('laced blocks');
+          var rel = (b[tl] << 8 | b[tl+1]); if (rel & 0x8000) rel -= 0x10000;
+          dec.decode(new EncodedAudioChunk({ type:'key', timestamp:(clusterTc + rel)*1000, data:b.subarray(tl+3) }));
+          if (++nBlocks % 200 === 0){ onProg(pos / r.size); while (dec.decodeQueueSize > 20) await new Promise(function(z){ setTimeout(z, 1); }); }
+        }
+      }
+    }
+    pos = data + size;
+  }
+  if (!dec) throw new Error('no audio found');
+  await dec.flush(); dec.close(); if (err) throw err;
+  if (!pcm.len) throw new Error('no audio decoded');
+  return pcm.done();
+}
+
+// --- shared WebCodecs pump: encoded frames -> 16 kHz mono, with back-pressure ---
+function AudioPump(cfg){
+  var self = this; this.pcm = new Pcm16k(); this.rs = null; this.err = null; this.n = 0;
+  this.dec = new AudioDecoder({ output: function(ad){ try { if (!self.rs) self.rs = new Resampler(ad.sampleRate, self.pcm); self.rs.push(monoOf(ad)); } catch(e){ self.err = e; } ad.close(); }, error: function(e){ self.err = e; } });
+  this.dec.configure(cfg);
+}
+AudioPump.prototype.push = async function(data, ts){
+  if (this.err) throw this.err;
+  this.dec.decode(new EncodedAudioChunk({ type:'key', timestamp:ts, data:data }));
+  if (++this.n % 100 === 0){ while (this.dec.decodeQueueSize > 20) await new Promise(function(z){ setTimeout(z, 1); }); if (this.err) throw this.err; }
+};
+AudioPump.prototype.finish = async function(){
+  await this.dec.flush(); this.dec.close(); if (this.err) throw this.err;
+  if (!this.pcm.len) throw new Error('no audio decoded');
+  return this.pcm.done();
+};
+async function checkCfg(cfg, label){
+  var sup = false; try { sup = (await AudioDecoder.isConfigSupported(cfg)).supported; } catch(e){}
+  if (!sup) throw new Error('codec ' + label + ' not supported by this browser');
+}
+function aacCodec(dsi){ // "mp4a.40.<audio object type>" from AudioSpecificConfig
+  var aot = dsi && dsi.length ? dsi[0] >> 3 : 2; if (aot === 31 && dsi.length > 1) aot = 32 + (((dsi[0] & 7) << 3) | (dsi[1] >> 5));
+  return 'mp4a.40.' + (aot || 2);
+}
+
+// --- MP4 / MOV / M4A / 3GP demux (regular and fragmented) + WebCodecs AudioDecoder ---
+async function decodeMp4(f, onProg){
+  if (typeof AudioDecoder === 'undefined') throw new Error('no WebCodecs');
+  var r = new Reader(f), size = f.size;
+  async function hdr(p){ // box header at p -> {type, start, data, end}
+    if (p + 8 > size || !(await r.ensure(p, 16 > size - p ? 8 : 16))) return null;
+    var b = r.bytes(p, 16), sz = ((b[0] << 24) >>> 0) + (b[1] << 16) + (b[2] << 8) + b[3], type = String.fromCharCode(b[4], b[5], b[6], b[7]), d = p + 8;
+    if (sz === 1){ sz = (((b[8] << 24) >>> 0) + (b[9] << 16) + (b[10] << 8) + b[11]) * 4294967296 + ((b[12] << 24) >>> 0) + (b[13] << 16) + (b[14] << 8) + b[15]; d = p + 16; }
+    else if (sz === 0) sz = size - p;
+    if (sz < d - p) return null;
+    return { type:type, start:p, data:d, end:Math.min(size, p + sz) };
+  }
+  // 1) top level: find moov (anywhere) and note where fragments start
+  var p = 0, moov = null, firstMoof = -1;
+  while (p < size){ var h = await hdr(p); if (!h) break; if (h.type === 'moov') moov = h; if (h.type === 'moof' && firstMoof < 0) firstMoof = h.start; if (moov && firstMoof >= 0) break; if (moov && h.type === 'mdat' && firstMoof < 0 && h.end >= size) break; p = h.end; }
+  if (!moov) throw new Error('no moov box');
+  if (moov.end - moov.start > 400e6) throw new Error('moov too large');
+  var mv = new Uint8Array(await f.slice(moov.start, moov.end).arrayBuffer()), dv = new DataView(mv.buffer);
+  function kids(s, e){ var out = [], q = s; while (q + 8 <= e){ var sz = dv.getUint32(q), d = q + 8; if (sz === 1){ sz = dv.getUint32(q+8)*4294967296 + dv.getUint32(q+12); d = q + 16; } else if (sz === 0) sz = e - q; if (sz < 8 || q + sz > e) break; out.push({ type:String.fromCharCode(mv[q+4],mv[q+5],mv[q+6],mv[q+7]), s:d, e:q+sz }); q += sz; } return out; }
+  function find(s, e, path){ var cur = { s:s, e:e }; for (var i=0;i<path.length;i++){ var k = kids(cur.s, cur.e).filter(function(b){ return b.type === path[i]; })[0]; if (!k) return null; cur = k; } return cur; }
+  function fourcc(o){ return String.fromCharCode(mv[o],mv[o+1],mv[o+2],mv[o+3]); }
+  var root = kids(0, mv.length)[0], trak = null, tid = 0, ts = 0, stbl = null;
+  kids(root.s, root.e).forEach(function(t){
+    if (trak || t.type !== 'trak') return;
+    var hd = find(t.s, t.e, ['mdia','hdlr']); if (!hd || fourcc(hd.s + 8) !== 'soun') return;
+    trak = t; var th = find(t.s, t.e, ['tkhd']); tid = th ? dv.getUint32(th.s + (mv[th.s] === 1 ? 20 : 12)) : 0;
+    var md = find(t.s, t.e, ['mdia','mdhd']); ts = md ? dv.getUint32(md.s + (mv[md.s] === 1 ? 20 : 12)) : 0;
+    stbl = find(t.s, t.e, ['mdia','minf','stbl']);
+  });
+  if (!trak || !stbl) throw new Error('no audio track');
+  // 2) codec from the sample description
+  var sd = find(stbl.s, stbl.e, ['stsd']); if (!sd) throw new Error('no stsd');
+  var en = kids(sd.s + 8, sd.e)[0]; if (!en) throw new Error('empty stsd');
+  var fmt = en.type, ver = dv.getUint16(en.s + 8), ch = dv.getUint16(en.s + 16), rate = dv.getUint32(en.s + 24) / 65536;
+  var ext = en.s + 28 + (ver === 1 ? 16 : ver === 2 ? 36 : 0);
+  if (ver === 2){ rate = dv.getFloat64(en.s + 32); ch = dv.getUint32(en.s + 40); }
+  var sub = kids(ext, en.e); if (fmt === 'mp4a' && !sub.some(function(b){ return b.type === 'esds'; })){ var wv = sub.filter(function(b){ return b.type === 'wave'; })[0]; if (wv) sub = kids(wv.s, wv.e); }
+  function box(t){ return sub.filter(function(b){ return b.type === t; })[0]; }
+  var cfg = null, label = fmt;
+  if (fmt === 'mp4a'){
+    var es = box('esds'); if (!es) throw new Error('no esds');
+    var q = es.s + 4, oti = 0, dsi = null;
+    function len(){ var n = 0, c; do { c = mv[q++]; n = (n << 7) | (c & 0x7F); } while (c & 0x80 && q < es.e); return n; }
+    while (q < es.e){ var tag = mv[q++], L = len();
+      if (tag === 3){ var fl = mv[q+2]; q += 3; if (fl & 0x80) q += 2; if (fl & 0x40) q += 1 + mv[q]; if (fl & 0x20) q += 2; }
+      else if (tag === 4){ oti = mv[q]; q += 13; }
+      else if (tag === 5){ dsi = mv.slice(q, q + L); break; }
+      else q += L; }
+    if (oti === 0x69 || oti === 0x6B){ cfg = { codec:'mp3' }; label = 'MP3'; }
+    else if (oti === 0x40 || oti === 0x66 || oti === 0x67 || oti === 0x68 || !oti){ cfg = { codec:aacCodec(dsi) }; if (dsi) cfg.description = dsi; label = 'AAC'; }
+    else throw new Error('codec mp4a/' + oti.toString(16));
+  } else if (fmt === 'Opus'){
+    var dop = box('dOps'); cfg = { codec:'opus' }; label = 'Opus'; rate = 48000;
+    if (dop){ var o = dop.s, head = new Uint8Array(19 + (mv[o+10] ? 2 + mv[o+1] : 0)), hv = new DataView(head.buffer);
+      head.set([79,112,117,115,72,101,97,100], 0); head[8] = 1; head[9] = mv[o+1]; hv.setUint16(10, dv.getUint16(o+2), true); hv.setUint32(12, dv.getUint32(o+4), true); hv.setInt16(16, dv.getInt16(o+8), true); head[18] = mv[o+10];
+      if (mv[o+10]) head.set(mv.subarray(o+11, o+13+mv[o+1]), 19); cfg.description = head; ch = mv[o+1]; }
+  } else if (fmt === 'fLaC'){
+    var dfl = box('dfLa'); if (!dfl) throw new Error('no dfLa'); var d2 = new Uint8Array(4 + dfl.e - dfl.s - 4); d2.set([102,76,97,67]); d2.set(mv.subarray(dfl.s + 4, dfl.e), 4); cfg = { codec:'flac', description:d2 }; label = 'FLAC';
+  } else if (fmt === '.mp3' || fmt === 'mp3 '){ cfg = { codec:'mp3' }; label = 'MP3'; }
+  else if (fmt === 'ulaw' || fmt === 'alaw'){ cfg = { codec:fmt }; label = fmt; }
+  else throw new Error('codec ' + fmt);
+  cfg.sampleRate = Math.round(rate) || 48000; cfg.numberOfChannels = ch || 2;
+  await checkCfg(cfg, label);
+  var pump = new AudioPump(cfg), tsc = ts || cfg.sampleRate, n = 0;
+  // 3a) regular MP4: walk the sample tables chunk by chunk (sorted by file offset)
+  var sz_ = find(stbl.s, stbl.e, ['stsz']), sz2 = find(stbl.s, stbl.e, ['stz2']), sc = find(stbl.s, stbl.e, ['stsc']), co = find(stbl.s, stbl.e, ['stco']) || find(stbl.s, stbl.e, ['co64']), tt = find(stbl.s, stbl.e, ['stts']);
+  var nSamp = sz_ ? dv.getUint32(sz_.s + 8) : sz2 ? dv.getUint32(sz2.s + 8) : 0;
+  if (nSamp && sc && co){
+    var fixed = sz_ ? dv.getUint32(sz_.s + 4) : 0, fbits = sz2 ? mv[sz2.s + 7] : 0;
+    function sampSize(i){ if (sz_) return fixed || dv.getUint32(sz_.s + 12 + 4*i); if (fbits === 16) return dv.getUint16(sz2.s + 12 + 2*i); if (fbits === 8) return mv[sz2.s + 12 + i]; var b = mv[sz2.s + 12 + (i >> 1)]; return i & 1 ? b & 15 : b >> 4; }
+    var is64 = fourcc(co.s - 4) === 'co64', nCh = dv.getUint32(co.s + 4), nSc = dv.getUint32(sc.s + 4);
+    var chunks = [], si = 0;
+    for (var e = 0; e < nSc; e++){
+      var first = dv.getUint32(sc.s + 8 + 12*e), per = dv.getUint32(sc.s + 12 + 12*e), next = e + 1 < nSc ? dv.getUint32(sc.s + 8 + 12*(e+1)) : nCh + 1;
+      for (var c = first; c < next && c <= nCh; c++){ var off = is64 ? dv.getUint32(co.s + 8 + 8*(c-1))*4294967296 + dv.getUint32(co.s + 12 + 8*(c-1)) : dv.getUint32(co.s + 8 + 4*(c-1)); chunks.push([off, si, Math.min(per, nSamp - si)]); si += per; if (si >= nSamp) break; }
+      if (si >= nSamp) break;
+    }
+    chunks.sort(function(a, b){ return a[0] - b[0]; });
+    // decode timestamps from stts (only used for ordering inside the decoder)
+    var dur = new Float64Array(0); if (tt){ var ne = dv.getUint32(tt.s + 4); dur = new Float64Array(nSamp); var k = 0, t0 = 0; for (var x = 0; x < ne && k < nSamp; x++){ var cnt = dv.getUint32(tt.s + 8 + 8*x), dd = dv.getUint32(tt.s + 12 + 8*x); for (var y = 0; y < cnt && k < nSamp; y++){ dur[k++] = t0; t0 += dd; } } }
+    for (var ci = 0; ci < chunks.length; ci++){
+      if (cancelled) throw new Error('cancelled');
+      var cp = chunks[ci][0], s0 = chunks[ci][1];
+      for (var j = 0; j < chunks[ci][2]; j++){
+        var ssz = sampSize(s0 + j); if (!ssz) continue;
+        if (!(await r.ensure(cp, ssz))) { ci = chunks.length; break; }   // truncated file: keep what we have
+        var tsu = dur.length ? Math.round(dur[s0 + j] * 1e6 / tsc) : Math.round((s0 + j) * 1024 * 1e6 / cfg.sampleRate);
+        await pump.push(r.bytes(cp, ssz), tsu); cp += ssz;
+      }
+      if (ci % 50 === 0) onProg(cp / size);
+    }
+    n = nSamp;
+  }
+  // 3b) fragmented MP4 (moof + mdat): stream fragment by fragment
+  if (firstMoof >= 0){
+    var mvx = find(root.s, root.e, ['mvex']), trex = mvx ? kids(mvx.s, mvx.e).filter(function(b){ return b.type === 'trex' && (!tid || dv.getUint32(b.s + 4) === tid); })[0] : null, dSize = 0, dDur = 1024;
+    if (trex){ dDur = dv.getUint32(trex.s + 12) || 1024; dSize = dv.getUint32(trex.s + 16); }
+    var fp = firstMoof, tcur = 0;
+    while (fp < size){
+      if (cancelled) throw new Error('cancelled');
+      var fh = await hdr(fp); if (!fh) break;
+      if (fh.type === 'moof' && fh.end - fh.start < 64e6){
+        var mf = new Uint8Array(await f.slice(fh.start, fh.end).arrayBuffer()), fv = new DataView(mf.buffer);
+        var mk = function(s, e){ var out = [], q = s; while (q + 8 <= e){ var z = fv.getUint32(q); if (z < 8 || q + z > e) break; out.push({ type:String.fromCharCode(mf[q+4],mf[q+5],mf[q+6],mf[q+7]), s:q+8, e:q+z }); q += z; } return out; };
+        var trafs = mk(8, mf.length).filter(function(b){ return b.type === 'traf'; });
+        for (var ti = 0; ti < trafs.length; ti++){
+          var tb = mk(trafs[ti].s, trafs[ti].e), tf = tb.filter(function(b){ return b.type === 'tfhd'; })[0]; if (!tf) continue;
+          var tfl = fv.getUint32(tf.s) & 0xFFFFFF; if (tid && fv.getUint32(tf.s + 4) !== tid) continue;
+          var o2 = tf.s + 8, base = fh.start, fDur = dDur, fSize = dSize;
+          if (tfl & 1){ base = fv.getUint32(o2)*4294967296 + fv.getUint32(o2+4); o2 += 8; } if (tfl & 2) o2 += 4;
+          if (tfl & 8){ fDur = fv.getUint32(o2); o2 += 4; } if (tfl & 0x10){ fSize = fv.getUint32(o2); o2 += 4; }
+          var tfd = tb.filter(function(b){ return b.type === 'tfdt'; })[0]; if (tfd) tcur = mf[tfd.s] === 1 ? fv.getUint32(tfd.s+4)*4294967296 + fv.getUint32(tfd.s+8) : fv.getUint32(tfd.s+4);
+          var runs = tb.filter(function(b){ return b.type === 'trun'; }), dp = base;
+          for (var ri = 0; ri < runs.length; ri++){
+            var ru = runs[ri], rf = fv.getUint32(ru.s) & 0xFFFFFF, cnt2 = fv.getUint32(ru.s + 4), o3 = ru.s + 8;
+            if (rf & 1){ dp = base + fv.getInt32(o3); o3 += 4; } if (rf & 4) o3 += 4;
+            for (var si2 = 0; si2 < cnt2; si2++){
+              var sd2 = fDur, ss2 = fSize;
+              if (rf & 0x100){ sd2 = fv.getUint32(o3); o3 += 4; } if (rf & 0x200){ ss2 = fv.getUint32(o3); o3 += 4; } if (rf & 0x400) o3 += 4; if (rf & 0x800) o3 += 4;
+              if (ss2 && (await r.ensure(dp, ss2))) await pump.push(r.bytes(dp, ss2), Math.round(tcur * 1e6 / tsc));
+              dp += ss2; tcur += sd2; n++;
+            }
+          }
+        }
+        onProg(fh.end / size);
+      }
+      fp = fh.end;
+    }
+  }
+  if (!n) throw new Error('no audio samples');
+  return await pump.finish();
+}
+
+// --- Ogg (Opus / Vorbis) demux + WebCodecs AudioDecoder ---
+async function decodeOgg(f, onProg){
+  if (typeof AudioDecoder === 'undefined') throw new Error('no WebCodecs');
+  var r = new Reader(f), p = 0, serial = null, pkt = [], hdrs = [], pump = null, kind = null, gran = 0, n = 0, rate = 48000, ch = 1;
+  function cat(list){ var L = 0; list.forEach(function(a){ L += a.length; }); var o = new Uint8Array(L), q = 0; list.forEach(function(a){ o.set(a, q); q += a.length; }); return o; }
+  async function onPacket(d){
+    if (!kind){
+      if (d.length >= 19 && String.fromCharCode.apply(null, d.subarray(0, 8)) === 'OpusHead'){ kind = 'opus'; ch = d[9]; hdrs.push(d); }
+      else if (d.length >= 30 && d[0] === 1 && String.fromCharCode.apply(null, d.subarray(1, 7)) === 'vorbis'){ kind = 'vorbis'; ch = d[11]; rate = new DataView(d.buffer, d.byteOffset).getUint32(12, true); hdrs.push(d); }
+      else throw new Error('ogg codec');
+      return;
+    }
+    if (!pump){
+      if (kind === 'opus'){ if (hdrs.length < 2){ hdrs.push(d); return; } var c1 = { codec:'opus', sampleRate:48000, numberOfChannels:ch, description:hdrs[0] }; await checkCfg(c1, 'Opus'); pump = new AudioPump(c1); }
+      else { if (hdrs.length < 3){ hdrs.push(d); if (hdrs.length < 3) return; var lace = function(nb){ var o = []; while (nb >= 255){ o.push(255); nb -= 255; } o.push(nb); return o; };
+          var desc = cat([new Uint8Array([2].concat(lace(hdrs[0].length), lace(hdrs[1].length))), hdrs[0], hdrs[1], hdrs[2]]);
+          var c2 = { codec:'vorbis', sampleRate:rate, numberOfChannels:ch, description:desc }; await checkCfg(c2, 'Vorbis'); pump = new AudioPump(c2); return; } }
+    }
+    await pump.push(d, Math.round(n++ * 20000));
+  }
+  while (p + 27 <= r.size){
+    if (cancelled) throw new Error('cancelled');
+    if (!(await r.ensure(p, 27 + 255))) { if (!(await r.ensure(p, 27))) break; }
+    if (r.at(p) !== 0x4F || r.at(p+1) !== 0x67 || r.at(p+2) !== 0x67 || r.at(p+3) !== 0x53) throw new Error('bad ogg page');
+    var ns = r.at(p + 26), sr = r.at(p+14) | r.at(p+15) << 8 | r.at(p+16) << 16 | (r.at(p+17) << 24 >>> 0);
+    if (!(await r.ensure(p, 27 + ns))) break;
+    var lac = r.bytes(p + 27, ns), body = 0; for (var i=0;i<ns;i++) body += lac[i];
+    if (!(await r.ensure(p, 27 + ns + body))) break;
+    if (serial === null) serial = sr;
+    if (sr === serial){
+      var q = p + 27 + ns;
+      for (i=0;i<ns;i++){ pkt.push(r.bytes(q, lac[i])); q += lac[i]; if (lac[i] < 255){ var d = cat(pkt); pkt = []; if (d.length) await onPacket(d); } }
+    }
+    p += 27 + ns + body;
+    if (++gran % 500 === 0) onProg(p / r.size);
+  }
+  if (!pump) throw new Error('no audio found');
+  return await pump.finish();
+}
+
+// --- WAV (PCM 8/16/24/32-bit, float) streamed ---
+async function decodeWav(f, onProg){
+  var r = new Reader(f); await r.ensure(0, 12);
+  var p = 12, fmt = null, dataPos = -1, dataLen = 0;
+  while (p + 8 <= r.size){
+    await r.ensure(p, 8); var id = String.fromCharCode(r.at(p),r.at(p+1),r.at(p+2),r.at(p+3)), len = (r.at(p+4) | r.at(p+5)<<8 | r.at(p+6)<<16) + r.at(p+7)*16777216;
+    if (id === 'fmt '){ await r.ensure(p+8, 16); var b = r.bytes(p+8, 16), dv = new DataView(b.buffer); fmt = { tag:dv.getUint16(0,true), ch:dv.getUint16(2,true), rate:dv.getUint32(4,true), bits:dv.getUint16(14,true) }; }
+    if (id === 'data'){ dataPos = p + 8; dataLen = Math.min(len || r.size, r.size - dataPos); break; }
+    p += 8 + len + (len & 1);
+  }
+  if (!fmt || dataPos < 0) throw new Error('not a WAV');
+  var isFloat = fmt.tag === 3;
+  var bps = fmt.bits/8, frame = bps*fmt.ch, pcm = new Pcm16k(), rs = new Resampler(fmt.rate, pcm), STEP = frame * 262144;
+  if ([1,2,3,4].indexOf(bps) < 0) throw new Error('WAV bit depth');
+  for (var o = 0; o + frame <= dataLen; o += STEP){
+    if (cancelled) throw new Error('cancelled');
+    var n = Math.floor(Math.min(STEP, dataLen - o) / frame), u = new Uint8Array(await f.slice(dataPos+o, dataPos+o+n*frame).arrayBuffer()), dv = new DataView(u.buffer), m = new Float32Array(n);
+    for (var i=0;i<n;i++){ var s = 0; for (var c=0;c<fmt.ch;c++){ var q = i*frame + c*bps, v;
+      if (bps === 2) v = dv.getInt16(q,true)/32768; else if (bps === 1) v = (u[q]-128)/128;
+      else if (bps === 3) v = ((u[q] | u[q+1]<<8 | u[q+2]<<16) << 8 >> 8)/8388608;
+      else v = isFloat ? dv.getFloat32(q,true) : dv.getInt32(q,true)/2147483648;
+      s += v; } m[i] = s/fmt.ch; }
+    rs.push(m); onProg(o / dataLen); await new Promise(function(z){ setTimeout(z, 0); });
+  }
+  return pcm.done();
+}
+
+// --- browser decoder (whole file, or MP3 in slices when the file is too long) ---
+async function decodeWhole(buf){
+  var ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, SR, SR); // decodes straight to 16 kHz
+  var ab = await ctx.decodeAudioData(buf);
+  var pcm = ab.getChannelData(0);
+  if (ab.numberOfChannels > 1){ var n = ab.numberOfChannels, others = []; for (var c=1;c<n;c++) others.push(ab.getChannelData(c));
+    for (var i=0;i<pcm.length;i++){ var s = pcm[i]; for (var k=0;k<others.length;k++) s += others[k][i]; pcm[i] = s/n; } }
+  return pcm;
+}
+function mp3Sync(u, i){ return u[i] === 0xFF && (u[i+1] & 0xE6) === 0xE2 && (u[i+2] & 0xF0) !== 0xF0; }
+function adtsSync(u, i){ return u[i] === 0xFF && (u[i+1] & 0xF6) === 0xF0 && ((u[i+2] >> 2) & 15) < 13; }
+async function decodeMp3Slices(f, onProg, sync){
+  sync = sync || mp3Sync;
+  var pcm = new Pcm16k(), SL = 8<<20, o = 0;
+  while (o < f.size){
+    if (cancelled) throw new Error('cancelled');
+    var u = new Uint8Array(await f.slice(o, Math.min(f.size, o + SL)).arrayBuffer()), cut = u.length;
+    if (o + SL < f.size){ for (var i = u.length - 4; i > u.length - 65536; i--){ if (sync(u, i)){ cut = i; break; } } }
+    try { pcm.push(Float32Array.from(await decodeWhole(u.slice(0, cut).buffer))); } catch(e){ if (o === 0) throw e; }
+    o += cut; onProg(o / f.size);
+  }
+  return pcm.done();
+}
+
+async function decodeAny(f, onProg){
+  var head = new Uint8Array(await f.slice(0, 12).arrayBuffer()), name = f.name.toLowerCase(), tag = String.fromCharCode.apply(null, head.slice(4, 8));
+  var isWebM = head[0]===0x1A && head[1]===0x45 && head[2]===0xDF && head[3]===0xA3;
+  var isWav = String.fromCharCode.apply(null, head.slice(0,4)) === 'RIFF' && String.fromCharCode.apply(null, head.slice(8,12)) === 'WAVE';
+  var isMp4 = ['ftyp','moov','mdat','free','wide','skip','pnot','moof','styp'].indexOf(tag) >= 0;
+  var isOgg = String.fromCharCode.apply(null, head.slice(0,4)) === 'OggS';
+  var isAdts = !isMp4 && (/\.aac$/.test(name) || adtsSync(head, 0));
+  var isMp3 = !isAdts && (/\.mp3$/.test(name) || (head[0]===0x49 && head[1]===0x44 && head[2]===0x33) || mp3Sync(head, 0));
+  var why = '';
+  async function stream(fn, label){
+    try { return await fn(f, onProg); }
+    catch(e){ if (e.message === 'cancelled') throw e; why = e.message || String(e); console.warn(label + ' streaming decode failed, trying the browser decoder:', why); return null; }
+  }
+  var out = null;
+  if (isWebM) out = await stream(decodeWebM, 'WebM/MKV');
+  else if (isMp4) out = await stream(decodeMp4, 'MP4/MOV/M4A');
+  else if (isOgg) out = await stream(decodeOgg, 'Ogg');
+  else if (isWav) out = await stream(decodeWav, 'WAV');
+  if (out) return out;
+  if ((isMp3 || isAdts) && f.size > 30e6) return await decodeMp3Slices(f, onProg, isAdts ? adtsSync : mp3Sync);
+  onProg(null);
+  try { return await decodeWhole(await f.arrayBuffer()); }
+  catch(e){
+    if (isMp3 || isAdts) return await decodeMp3Slices(f, onProg, isAdts ? adtsSync : mp3Sync);
+    var m = /codec (.+?) not supported/.exec(why) || /^codec (.+)$/.exec(why);
+    if (why === 'no WebCodecs') throw new Error('This browser can\u2019t read long recordings. Please open Snafu Tools Transcriber in Chrome or Edge.');
+    if (/no audio track|no audio found|no audio samples/.test(why)) throw new Error('This file doesn\u2019t seem to contain any audio.');
+    if (m) throw new Error('The audio in this file uses a format this browser can\u2019t decode (' + m[1] + '). Save or export the recording as MP4, M4A or MP3 and try again.');
+    throw new Error('This file could not be decoded (' + (e.message || e) + (why ? '; ' + why : '') + '). It may be damaged or in an unusual format. Try exporting it as MP4, M4A or MP3.');
+  }
+}
+
+
+// ---------- pause detection + chunk plan ----------
+function plan(pcm, pauseSec){
+  var nF = Math.floor(pcm.length / FRAME), db = new Float32Array(nF);
+  for (var f=0; f<nF; f++){ var o=f*FRAME, e=0; for (var i=0;i<FRAME;i++){ var v=pcm[o+i]; e+=v*v; } db[f] = 10*Math.log10(e/FRAME + 1e-10); }
+  var sorted = db.slice().sort();
+  var floor = sorted[Math.floor(nF*0.10)] || -100, peak = sorted[Math.floor(nF*0.95)] || -20; sorted = null;
+  var thr = floor + Math.min(12, Math.max(6, (peak-floor)*0.3));
+  var speech = new Uint8Array(nF); for (f=0; f<nF; f++) speech[f] = db[f] > thr ? 1 : 0;
+  fill(speech, 1, 4);                        // ignore clicks shorter than ~120 ms
+  // silent runs [startFrame, endFrame)
+  var runs = [], a = -1;
+  for (f=0; f<=nF; f++){ var sp = f === nF ? 1 : speech[f]; if (!sp && a < 0) a = f; else if (sp && a >= 0){ runs.push([a, f]); a = -1; } }
+  var minPause = pauseSec*1000/30, LONG = Math.round(4000/30), M = 15;
+  var breaks = runs.filter(function(r){ return r[1]-r[0] >= minPause; }).map(function(r){ return { t:(r[0]+r[1])/2*FRAME/SR, len:(r[1]-r[0])*0.03 }; });
+  // spans to transcribe = everything except the inside of long, truly quiet stretches (>= 4 s)
+  var spans = [], s0 = 0;
+  runs.forEach(function(r){
+    if (r[1]-r[0] < LONG) return;
+    var m = 0; for (var q=r[0]; q<r[1]; q++) m += db[q]; m /= (r[1]-r[0]);
+    if (m > floor + 4) return;
+    if (r[0]+M > s0) spans.push([s0, r[0]+M]); s0 = r[1]-M;
+  });
+  if (nF > s0) spans.push([s0, nF]);
+  // pieces of <= 28 s, each cut at the quietest 300 ms between 12 s and 28 s
+  var pieces = [], MAXF = Math.round(28000/30), MINF = Math.round(12000/30), W = 10;
+  spans.forEach(function(sp){
+    var cur = sp[0], end = sp[1];
+    if (end - cur < 10) return;
+    while (end - cur > MAXF){
+      var best = cur + MAXF, bv = Infinity, run = 0;
+      for (var x=cur+MINF-W; x<cur+MINF; x++) run += db[x];
+      for (x=cur+MINF; x<=cur+MAXF; x++){ run += db[x] - db[x-W]; if (run <= bv){ bv = run; best = x - (W>>1); } }
+      pieces.push({ s:cur*FRAME, e:best*FRAME }); cur = best;
+    }
+    pieces.push({ s:cur*FRAME, e:Math.min(pcm.length, end*FRAME) });
+  });
+  return { pieces:pieces, breaks:breaks };
+}
+function fill(arr, val, maxRun){ var n=arr.length, i=0; while(i<n){ if (arr[i]===val){ var j=i; while(j<n && arr[j]===val) j++; if (i>0 && j<n && j-i<=maxRun) for (var k=i;k<j;k++) arr[k]=1-val; i=j; } else i++; } }
+
+// ---------- text cleanup ----------
+var NOISE = /^\s*([\[\(*♪][^\]\)]*[\]\)*♪]?|(music|applause|laughter|silence|the|you|bye|um|uh)[.!]?)\s*$/i;
+function clean(t){ t = (t||'').replace(/\s+/g,' ').trim(); if (!t || NOISE.test(t)) return ''; return t; }
+
+// ---------- paragraphs ----------
+function Paras(pauseSec, breaks){ this.list=[]; this.cur=null; this.pause=pauseSec; this.breaks=breaks||[]; this.bi=0; this.lastEnd=-1; this.lastMid=-1; this.lastText=''; this.rep=0; }
+function junk(t){ // whisper "hallucinations" on music/applause: the same word over and over
+  var w = t.toLowerCase().replace(/[^a-z0-9' ]/g, ' ').split(/\s+/).filter(Boolean); if (w.length < 8) return false;
+  var u = {}; w.forEach(function(x){ u[x] = 1; }); return Object.keys(u).length / w.length < 0.3;
+}
+Paras.prototype.add = function(seg){
+  var t = clean(seg.text); if (!t || junk(t)) return;
+  if (t === this.lastText){ if (++this.rep >= 2) return; } else { this.rep = 0; this.lastText = t; }
+  var mid = (seg.s + seg.e)/2, pause = 0;
+  while (this.bi < this.breaks.length && this.breaks[this.bi].t < mid){ if (this.breaks[this.bi].t > this.lastMid) pause = Math.max(pause, this.breaks[this.bi].len); this.bi++; }
+  if (this.lastEnd >= 0) pause = Math.max(pause, seg.s - this.lastEnd);
+  var c = this.cur, brk = !c;
+  if (c){
+    var sentEnd = /[.?!…]["')\]]?$/.test(c.text);
+    // a pause starts a new paragraph at the end of a sentence; a long pause (2x) always does
+    if ((pause >= this.pause && sentEnd) || pause >= 2*this.pause) brk = true;
+    var words = c.words + t.split(' ').length, dur = seg.e - c.start;
+    if ((sentEnd && (dur > 60 || words > 100)) || words > 150) brk = true;
+  }
+  if (brk){ c = this.cur = { start:seg.s, text:t, words:t.split(' ').length }; this.list.push(c); }
+  else { c.text += ' ' + t; c.words += t.split(' ').length; }
+  this.lastEnd = seg.e; this.lastMid = mid;
+};
+
+// ---------- markdown ----------
+function buildMd(info, paras, partialAt){
+  var L = [];
+  L.push('# ' + info.title + ' - Transcript', '');
+  L.push('- **Source file:** ' + info.name);
+  L.push('- **Duration:** ' + hms(info.duration));
+  L.push('- **Transcribed:** ' + info.date);
+  L.push('- **Model:** ' + info.model + ' (in-browser, ' + info.engine + ') · new paragraph at pauses ≥ ' + info.pause + ' s');
+  if (partialAt != null) L.push('- **Note:** stopped early; covers 00:00:00 to ' + hms(partialAt) + ' only');
+  L.push('', '> Machine-generated with Snafu Tools Transcriber. Names and jargon may be misheard; times are from the start of the recording.', '', '---', '');
+  if (!paras.length) L.push('*No speech was detected.*', '');
+  paras.forEach(function(p){ L.push('**[' + hms(p.start) + ']** ' + p.text, ''); });
+  return L.join('\n');
+}
+function render(info, paras, partialAt){
+  var h = '<p class="meta"><b>' + esc(info.title) + '</b><br>' + esc(info.name) + ' · ' + hms(info.duration) + ' · ' + esc(info.model) + (partialAt!=null ? ' · <b>partial, to ' + hms(partialAt) + '</b>' : '') + '</p>';
+  h += paras.map(function(p){ return '<p><span class="ts">[' + hms(p.start) + ']</span>' + esc(p.text) + '</p>'; }).join('');
+  if (!paras.length) h += '<p class="small">Listening… paragraphs appear here as they are transcribed.</p>';
+  var pv = $('preview'), atBottom = pv.scrollTop + pv.clientHeight >= pv.scrollHeight - 30;
+  pv.innerHTML = h; if (atBottom) pv.scrollTop = pv.scrollHeight;
+}
+
+// ---------- main ----------
+function stopTimer(){ if (tick) clearInterval(tick); tick = null; }
+async function run(){
+  if (running){ cancelled = true; if (worker){ worker.terminate(); worker = null; } if (pending){ pending.rej(new Error('cancelled')); pending = null; } return; }
+  if (!file) return;
+  running = true; cancelled = false; saveSettings();
+  var go = $('go'); go.textContent = '■ Stop'; go.classList.add('stop'); sparkleBurst(go);
+  $('progCard').style.display = 'block'; $('resCard').style.display = 'none'; setMsg('', '');
+  $('sPos').textContent='–'; $('sPct').textContent='0%'; $('sEta').textContent='–'; $('sEng').textContent='–';
+  T0 = performance.now(); tick = setInterval(function(){ $('sEl').textContent = mmss((performance.now()-T0)/1000); }, 500);
+  var key = $('model').value, M = MODELS[key], pauseSec = Math.min(10, Math.max(0.5, parseFloat($('pause').value) || 1.5));
+  var info = { name:file.name, title:baseName(file.name), duration:0, date:new Date().toLocaleString([], {dateStyle:'medium', timeStyle:'short'}), model:M.label, engine:'CPU', pause:pauseSec };
+  lastName = baseName(file.name) + ' - Transcript.md';
+  var paras = new Paras(pauseSec), doneTo = null;
+  try {
+    stage('Reading and decoding the audio…'); setBar(null);
+    var pcm;
+    pcm = await decodeAny(file, function(fr){ setBar(fr); if (fr != null) stage('Reading the audio… ' + Math.floor(fr*100) + '%'); });
+    if (cancelled) throw new Error('cancelled');
+    info.duration = pcm.length / SR;
+    stage('Finding pauses…');
+    await new Promise(function(r){ setTimeout(r, 30); });
+    var pl = plan(pcm, pauseSec), pieces = pl.pieces; paras.breaks = pl.breaks;
+    var total = 0; pieces.forEach(function(p){ total += p.e - p.s; });
+
+    stage('Loading the transcription model…'); setBar(null);
+    if (!worker) startWorker();
+    var ready = await call({ type:'load', model:M.id, gpu:gpuAllowed() });
+    engineNow = ready.device; $('sEng').textContent = engineNow === 'webgpu' ? 'WebGPU' : 'CPU';
+    $('resCard').style.display = 'block'; render(info, paras.list);
+    var done = 0, t1 = performance.now();
+    for (var i=0; i<pieces.length; i++){
+      if (cancelled) throw new Error('cancelled');
+      var p = pieces[i];
+      stage('Transcribing… ' + hms(p.s/SR) + ' of ' + hms(info.duration));
+      var audio = pcm.slice(p.s, p.e);
+      var r;
+      if (engineNow === 'webgpu' && i < 3){
+        // safety net: if the graphics chip stalls on the first pieces, restart on the CPU (and remember that)
+        try { r = await call({ type:'run', id:i, model:M.id, audio:audio.slice() }, [], 120000); }
+        catch(e){
+          if (e.message !== 'timeout') throw e;
+          worker.terminate(); worker = null; try { localStorage.setItem('mwTranscriberNoGPU', '1'); } catch(_){}
+          stage('Graphics chip too slow; switching to CPU…'); startWorker();
+          await call({ type:'load', model:M.id, gpu:false }); engineNow = 'wasm'; $('sEng').textContent = 'CPU';
+          r = await call({ type:'run', id:i, model:M.id, audio:audio }, [audio.buffer]);
+        }
+      } else r = await call({ type:'run', id:i, model:M.id, audio:audio }, [audio.buffer]);
+      var off = p.s / SR, len = (p.e - p.s)/SR;
+      r.chunks.forEach(function(c){ var s = (c.s==null?0:c.s), e = (c.e==null?len:c.e); paras.add({ s:off+s, e:off+Math.min(e,len), text:c.text }); });
+      if (!r.chunks.length && r.text) paras.add({ s:off, e:off+len, text:r.text });
+      done += p.e - p.s; doneTo = p.e / SR;
+      var frac = done/total, el = (performance.now()-t1)/1000;
+      setBar(frac); $('sPct').textContent = Math.floor(frac*100) + '%'; $('sPos').textContent = hms(p.e/SR);
+      if (frac > 0.01) $('sEta').textContent = mmss(el/frac - el);
+      render(info, paras.list);
+    }
+    info.engine = engineNow === 'webgpu' ? 'WebGPU' : 'CPU';
+    var speed = ((performance.now()-t1)/1000) / Math.max(1, info.duration);
+    console.log('MW-STATS', JSON.stringify({ audioSec:info.duration, procSec:(performance.now()-t1)/1000, rtf:speed, engine:info.engine, model:M.label, pieces:pieces.length }));
+    lastMd = buildMd(info, paras.list, null); render(info, paras.list);
+    setBar(1); $('sPct').textContent='100%'; $('sEta').textContent='0:00';
+    stage('✨ Done: ' + paras.list.length + ' paragraphs from ' + hms(info.duration) + ' of audio.');
+    setMsg('ok', 'Finished in ' + mmss((performance.now()-T0)/1000) + '. Click <b>Download .md</b> below.');
+    sparkleBurst($('dl'));
+  } catch(e){
+    var msg = String(e && e.message || e);
+    info.engine = engineNow === 'webgpu' ? 'WebGPU' : 'CPU';
+    if (msg === 'cancelled'){
+      stage('Stopped.');
+      if (paras.list.length){ lastMd = buildMd(info, paras.list, doneTo); render(info, paras.list, doneTo); setMsg('warn', 'Stopped. The transcript so far (to ' + hms(doneTo||0) + ') can still be downloaded.'); }
+      else { $('resCard').style.display = 'none'; setMsg('warn', 'Stopped.'); }
+    } else {
+      console.error('MW-ERROR', msg);
+      stage('Something went wrong.');
+      if (/fetch|network|Failed to load|import/i.test(msg)) msg += ' · The first run needs internet to download the model.';
+      setMsg('err', esc(msg));
+      if (paras.list.length){ lastMd = buildMd(info, paras.list, doneTo); render(info, paras.list, doneTo); }
+      if (worker){ worker.terminate(); worker = null; }
+    }
+  } finally {
+    running = false; stopTimer(); go.textContent = '✨ Transcribe'; go.classList.remove('stop'); go.disabled = !file;
+    $('dlName').textContent = lastMd ? lastName : '';
+  }
+}
+$('go').onclick = run;
+$('dl').onclick = function(){
+  if (!lastMd) return;
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lastMd], { type:'text/markdown;charset=utf-8' })); a.download = lastName;
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+};
+$('copy').onclick = async function(){
+  if (!lastMd) return; var b = this;
+  try { await navigator.clipboard.writeText(lastMd); } catch(e){ var t=document.createElement('textarea'); t.value=lastMd; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  b.textContent = '✓ Copied'; setTimeout(function(){ b.textContent = '📋 Copy'; }, 1600);
+};
+window.__mw = { get md(){ return lastMd; }, get running(){ return running; } };
+})();
+</script>
+</body></html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snafu Tools</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%23120b2e%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2223%22%20text-anchor%3D%22middle%22%20font-family%3D%22Georgia%2Cserif%22%20font-size%3D%2220%22%20font-weight%3D%22700%22%20fill%3D%22%23f5c451%22%3ES%3C%2Ftext%3E%3C%2Fsvg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Simple, private, offline browser tools built with Grok.">
+<style>
+:root{--bg1:#120b2e;--bg2:#271560;--card:rgba(255,255,255,.055);--line:rgba(245,196,81,.22);--gold:#f5c451;--gold2:#ffe7a3;--text:#f2eeff;--muted:#bdb4e2;--ink:#1a1240;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:radial-gradient(900px 500px at 85% -10%,rgba(124,77,255,.35),transparent 70%),radial-gradient(700px 400px at -10% 110%,rgba(245,196,81,.10),transparent 70%),linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh;line-height:1.45}
+main{max-width:880px;margin:0 auto;padding:36px 20px 48px}
+h1{font-family:Georgia,"Palatino Linotype",Palatino,serif;font-style:italic;font-weight:700;font-size:48px;line-height:1.05;margin:0;background:linear-gradient(100deg,#fff3c4 0%,var(--gold) 45%,#d99a2b 70%,#fff3c4 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--text);margin:14px 0 6px}
+.note{color:var(--muted);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:700px){.grid{grid-template-columns:1fr}h1{font-size:38px}}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+a.card:hover,a.card:focus-visible{border-color:var(--gold);background:rgba(245,196,81,.08);outline:none}
+a.card h2{margin:0 0 6px;font-size:18px;color:var(--gold2)}
+a.card p{margin:0;color:var(--muted);font-size:14px}
+footer{margin-top:28px;color:var(--muted);font-size:13px}
+footer a{color:var(--gold2)}
+</style>
+</head>
+<body>
+<main>
+<h1>Snafu Tools</h1>
+<p class="lead">Simple, private, offline browser tools built with Grok.</p>
+<p class="note">Each tool runs in your browser. Your files stay on this device.</p>
+<nav class="grid" aria-label="Tools">
+<a class="card" href="pdf-combiner/"><h2>PDF Combiner</h2><p>Join PDFs, images, and text into one PDF.</p></a>
+<a class="card" href="heic-converter/"><h2>HEIC Converter</h2><p>Turn HEIC photos into JPGs and keep the EXIF data.</p></a>
+<a class="card" href="pdf-to-images/"><h2>PDF to Images</h2><p>Render PDF pages as JPG or PNG, and optionally a printable PDF.</p></a>
+<a class="card" href="transcriber/"><h2>Transcriber</h2><p>Transcribe a recording in the browser with Whisper.</p></a>
+<a class="card" href="audio-scribe/"><h2>Audio Scribe</h2><p>Record the microphone, with markers and notes.</p></a>
+<a class="card" href="screen-recorder/"><h2>Screen Recorder</h2><p>Record the screen, with bookmarks and screenshots.</p></a>
+</nav>
+<footer>Snafu Tools · <a href="https://github.com/OtherMatty/snafu-tools">source</a> · <a href="THIRD_PARTY_NOTICES">third-party notices</a></footer>
+</main>
+</body>
+</html>
